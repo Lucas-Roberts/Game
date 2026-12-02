@@ -22,6 +22,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-jacquard: var(--font-jacquard-24), system-ui;
+
 }
 
 @media (prefers-color-scheme: dark) {
