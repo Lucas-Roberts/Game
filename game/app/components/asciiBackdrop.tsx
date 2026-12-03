@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 const CHARS = "_.,-=+:;cba!?0123456789$W#@";   // dark -> light
 //.:-=+*#%@
-const CELL_ART_PX = 1;        // each character covers 2x2 art pixels (use a whole number)
-const GLYPH = 12;             // atlas glyph size
+const CELL_ART_PX = 0.9;        // each character covers 2x2 art pixels (use a whole number)
+const GLYPH = 10;             // atlas glyph size
 
 type Props = {
   src: string;
