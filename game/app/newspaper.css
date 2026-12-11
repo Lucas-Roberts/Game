@@ -1,0 +1,158 @@
+.np {
+  --paper: #e6e1d1;
+  --ink: #211e19;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* The stage is flat and never moves, so hover detection stays stable. */
+.np-stage {
+  position: relative;
+  width: 600px;
+  height: 420px;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+}
+
+.np-ground {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -26px;
+  height: 40px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+  filter: blur(6px);
+}
+
+/* The book tilts and lifts using CSS variables the spring writes each frame. */
+.np-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--lift, 0) * 1px))
+    rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+  will-change: transform;
+}
+
+.np-page {
+  position: absolute;
+  top: 0;
+  width: 300px;
+  height: 420px;
+  transform-style: preserve-3d;
+}
+.np-page.np-left { left: 0; }
+.np-page.np-right { left: 50%; }
+
+.np-strip {
+  position: absolute;
+  top: 0;
+  transform-style: preserve-3d;
+}
+.np-strip.np-right {
+  transform-origin: left center;
+  transform: rotateY(calc(var(--curlR, 0) * -1deg));
+}
+.np-strip.np-left {
+  transform-origin: right center;
+  transform: rotateY(calc(var(--curlL, 0) * 1deg));
+}
+
+.np-strip-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* Fake shading: darker the more the strip is bent. */
+.np-strip-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.np-strip.np-right .np-strip-face::after {
+  background: linear-gradient(90deg, transparent, rgba(30, 24, 10, 0.4));
+  opacity: calc(var(--curlR, 0) * 0.07);
+}
+.np-strip.np-left .np-strip-face::after {
+  background: linear-gradient(270deg, transparent, rgba(30, 24, 10, 0.4));
+  opacity: calc(var(--curlL, 0) * 0.07);
+}
+
+.np-spine {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 36px;
+  height: 100%;
+  margin-left: -18px;
+  background: linear-gradient(90deg, transparent, rgba(40, 30, 10, 0.3) 50%, transparent);
+  pointer-events: none;
+  transform: translateZ(1px);
+}
+
+/* ---------- page artwork ---------- */
+.np-strip-content {
+  position: absolute;
+  top: 0;
+  height: 420px;
+  padding: 18px 20px;
+  box-sizing: border-box;
+  color: var(--ink);
+}
+
+/* font-family comes from the font-jacquard class in the component */
+.np-masthead {
+  margin: 0 0 6px;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1;
+}
+.np-dateline {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  margin-bottom: 10px;
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-size: 11px;
+}
+.np-headline {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.np-headline.np-small { margin-top: 14px; font-size: 16px; }
+
+.np-photo {
+  height: 90px;
+  margin-bottom: 10px;
+  background: repeating-linear-gradient(135deg, #8d877a 0 2px, #a9a395 2px 5px);
+}
+.np-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+/* Grey rules stand in for body text. */
+.np-bars {
+  background: repeating-linear-gradient(to bottom, rgba(33, 30, 25, 0.6) 0 2px, transparent 2px 7px);
+}
+.np-notice {
+  margin-top: 14px;
+  padding: 8px;
+  border: 1px solid var(--ink);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Scale for screen size (negative margins give the layout space back). */
+@media (max-width: 640px) {
+  .np { transform: scale(0.55); margin: -95px -135px; }
+}
+@media (min-width: 1024px) {
+  .np { transform: scale(1.4); margin: 84px 120px; }
+}

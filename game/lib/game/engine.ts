@@ -1,34 +1,60 @@
-import type { GameState, Question } from "./types";
+// Pure game logic: no React, no fetching. Every function returns a new state.
 
-// Pure functions: take the current state, return a new state. No React in here.
+import type {
+  AnswerResult,
+  GameState,
+  PlayerAnswer,
+  Question,
+} from "./types";
+
+export const MAX_POINTS = 100;
 
 export function createGame(questions: Question[]): GameState {
-  return {
-    questions,
-    currentIndex: 0,
-    score: 0,
-    selected: null,
-    status: questions.length > 0 ? "playing" : "finished",
-  };
+  return { questions, currentIndex: 0, status: "asking", results: [] };
 }
 
-export function getCurrentQuestion(state: GameState): Question | undefined {
-  return state.questions[state.currentIndex];
+export function getCurrentQuestion(state: GameState): Question | null {
+  return state.questions[state.currentIndex] ?? null;
 }
 
-export function submitAnswer(state: GameState, optionIndex: number): GameState {
-  if (state.status !== "playing") return state; // ignore double clicks
+export function getLastResult(state: GameState): AnswerResult | null {
+  return state.results[state.currentIndex] ?? null;
+}
 
+export function getScore(state: GameState): number {
+  return state.results.reduce((sum, r) => sum + r.points, 0);
+}
+
+export function getMaxScore(state: GameState): number {
+  return state.questions.length * MAX_POINTS;
+}
+
+// Multiple choice is all or nothing. Numerical answers score by closeness:
+// exact = 100, then linearly down to 0 at 50% or more off.
+export function scoreAnswer(question: Question, answer: PlayerAnswer): number {
+  if (question.type === "multiple_choice") {
+    return answer.type === "multiple_choice" &&
+      answer.index === question.correctIndex
+      ? MAX_POINTS
+      : 0;
+  }
+  if (answer.type !== "numerical" || !Number.isFinite(answer.value)) return 0;
+
+  const target = question.answer;
+  const relativeError =
+    Math.abs(answer.value - target) / Math.max(Math.abs(target), 1);
+  return Math.round(MAX_POINTS * Math.max(0, 1 - relativeError * 2));
+}
+
+export function submitAnswer(state: GameState, answer: PlayerAnswer): GameState {
   const question = getCurrentQuestion(state);
-  if (!question) return state;
+  if (state.status !== "asking" || !question) return state;
 
-  const isCorrect = optionIndex === question.answer;
-
+  const points = scoreAnswer(question, answer);
   return {
     ...state,
-    selected: optionIndex,
-    score: state.score + (isCorrect ? 1 : 0),
     status: "answered",
+    results: [...state.results, { answer, points }],
   };
 }
 
@@ -36,15 +62,8 @@ export function nextQuestion(state: GameState): GameState {
   if (state.status !== "answered") return state;
 
   const nextIndex = state.currentIndex + 1;
-
   if (nextIndex >= state.questions.length) {
-    return { ...state, selected: null, status: "finished" };
+    return { ...state, status: "finished" };
   }
-
-  return { ...state, currentIndex: nextIndex, selected: null, status: "playing" };
-}
-
-export function wasCorrect(state: GameState): boolean {
-  const question = getCurrentQuestion(state);
-  return !!question && state.selected === question.answer;
+  return { ...state, currentIndex: nextIndex, status: "asking" };
 }

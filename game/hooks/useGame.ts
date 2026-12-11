@@ -4,21 +4,23 @@ import { useReducer } from "react";
 import {
   createGame,
   getCurrentQuestion,
+  getLastResult,
+  getMaxScore,
+  getScore,
   nextQuestion,
   submitAnswer,
-  wasCorrect,
 } from "@/lib/game/engine";
-import type { GameState, Question } from "@/lib/game/types";
+import type { GameState, PlayerAnswer, Question } from "@/lib/game/types";
 
 type Action =
-  | { type: "answer"; optionIndex: number }
+  | { type: "answer"; answer: PlayerAnswer }
   | { type: "next" }
   | { type: "restart" };
 
 function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case "answer":
-      return submitAnswer(state, action.optionIndex);
+      return submitAnswer(state, action.answer);
     case "next":
       return nextQuestion(state);
     case "restart":
@@ -31,13 +33,16 @@ export function useGame(questions: Question[]) {
 
   return {
     status: state.status,
-    score: state.score,
+    score: getScore(state),
+    maxScore: getMaxScore(state),
     total: state.questions.length,
     questionNumber: state.currentIndex + 1,
+    isLast: state.currentIndex === state.questions.length - 1,
     currentQuestion: getCurrentQuestion(state),
-    selected: state.selected,
-    isCorrect: wasCorrect(state),
-    answer: (optionIndex: number) => dispatch({ type: "answer", optionIndex }),
+    lastResult: getLastResult(state),
+    questions: state.questions,
+    results: state.results,
+    answer: (answer: PlayerAnswer) => dispatch({ type: "answer", answer }),
     next: () => dispatch({ type: "next" }),
     restart: () => dispatch({ type: "restart" }),
   };

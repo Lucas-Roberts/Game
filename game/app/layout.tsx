@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Geist_Pixel, Jacquard_24 } from "next/font/google";
+import { Geist, Geist_Mono, Jacquard_24 } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,12 +12,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const geistPixel = Geist_Pixel({
-  weight: "400",
-  variable: "--font-geist-pixel",
-  subsets: ["latin"],
-});
-
 const jacquard24 = Jacquard_24({
   weight: "400",
   variable: "--font-jacquard-24",
@@ -26,7 +20,7 @@ const jacquard24 = Jacquard_24({
 
 export const metadata: Metadata = {
   title: "Catch24",
-  description: "Five questions from the last 24 hours of news.",
+  description: "Six questions from the last 24 hours of news.",
 };
 
 export default function RootLayout({
@@ -35,7 +29,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} ${jacquard24.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${jacquard24.variable}`}
     >
       <body className="min-h-screen antialiased">{children}</body>
     </html>
