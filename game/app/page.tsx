@@ -1,65 +1,60 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import GameScreen from "./components/gameScreen";
-import Newspaper from "./components/newspaper";
+import NewspaperScene from "./components/newspaperScene";
 
-const ZOOM_MS = 800;
-
-function ZoomIn({ children }: { children: ReactNode }) {
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const id = setTimeout(() => setShown(true), 30);
-    return () => clearTimeout(id);
-  }, []);
-
-  return (
-    <div
-      className={`flex min-h-svh items-center justify-center transition duration-700 ease-out motion-reduce:transition-none ${
-        shown ? "scale-100 opacity-100" : "scale-90 opacity-0"
-      }`}
-    >
-      {children}
-    </div>
-  );
-}
+const ZOOM_MS = 900; // how long the camera dives into the paper after Play
+const TAGLINE = "six questions from the last 24 hours of news";
 
 export default function Home() {
   const [phase, setPhase] = useState<"idle" | "zooming" | "playing">("idle");
 
   useEffect(() => {
     if (phase !== "zooming") return;
-
     const id = setTimeout(() => setPhase("playing"), ZOOM_MS);
     return () => clearTimeout(id);
   }, [phase]);
 
-  const zooming = phase === "zooming";
+  const playing = phase === "playing";
 
   return (
-    <div
-      className={`min-h-svh bg-[#2b1d14] ${
-        phase === "playing" ? "" : "overflow-hidden"
-      }`}
-    >
-      {phase === "playing" ? (
-        <ZoomIn>
+    <div className="relative min-h-svh overflow-hidden bg-black">
+      {/* The newspaper is the centrepiece: always there, it just moves with the phase */}
+      <NewspaperScene
+        mode={phase === "idle" ? "title" : phase === "zooming" ? "zoom" : "play"}
+        className="fixed inset-0"
+      />
+
+      {playing ? (
+        <main className="relative z-10 flex min-h-svh items-start justify-center pt-24 sm:pt-[7svh] animate-[fade-up_600ms_ease-out_500ms_both] motion-reduce:animate-none">
           <GameScreen />
-        </ZoomIn>
+        </main>
       ) : (
         <main
-          className={`relative flex h-svh w-full flex-col items-center justify-center gap-10 overflow-hidden transition duration-[800ms] ease-in motion-reduce:transition-none ${
-            zooming ? "scale-[8] opacity-0" : "scale-100 opacity-100"
+          className={`pointer-events-none relative z-10 flex min-h-svh flex-col items-center justify-between px-4 py-10 transition-opacity duration-500 ${
+            phase === "zooming" ? "opacity-0" : "opacity-100"
           }`}
         >
-          <Newspaper title="The Daily Brief" />
+          <div className="text-center text-sm">
+            <h1 className="text-neutral-100">
+              <span className="text-neutral-500">~/</span>catch24
+            </h1>
+            <div
+              className="mx-auto mt-2 w-[var(--chars)] text-xs text-neutral-500"
+              style={{ "--chars": `${TAGLINE.length}ch` } as React.CSSProperties}
+            >
+              <p className="animate-[typing_2s_steps(44)_0.4s_both] overflow-hidden whitespace-nowrap motion-reduce:animate-none">
+                {TAGLINE}
+              </p>
+            </div>
+          </div>
 
           <button
             type="button"
-            disabled={zooming}
+            disabled={phase === "zooming"}
             onClick={() => setPhase("zooming")}
-            className="cursor-pointer px-6 py-3 font-jacquard text-4xl font-light text-[#f4ecd8]"
+            className="pointer-events-auto cursor-pointer rounded-full bg-white px-9 py-3.5 text-sm font-medium text-black transition duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             Play
           </button>

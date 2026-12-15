@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Jacquard_24 } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const jacquard24 = Jacquard_24({
-  weight: "400",
-  variable: "--font-jacquard-24",
   subsets: ["latin"],
 });
 
@@ -29,9 +18,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${jacquard24.variable}`}
+      className={geistMono.variable}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen bg-black antialiased">{children}</body>
     </html>
   );
 }
